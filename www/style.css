@@ -19,6 +19,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ic{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
 .card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
 .card.tap{display:block;width:100%;text-align:left}
+.card.tap.row{display:flex}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.two .card{margin:0}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:16px 0 14px}
 .days button{display:grid;justify-items:center;gap:5px;font-size:13px;color:var(--dim);padding:4px 0;border-radius:14px}
