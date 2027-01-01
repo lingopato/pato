@@ -45,7 +45,7 @@ ${live.length?`<div class="chips" style="margin-top:12px">${btn('Kurse aktualisi
 ${gHead('Einnahmen','gEin','Hinzufügen')}${au.filter(a=>a.k==='ein').map(aRow).join('')+g.ein.map(e=>gRow('gEin',e)).join('')||'<p class="dim">Gehalt, Miete, Musik, was bei dir reinkommt.</p>'}
 ${gHead('Ausgaben','gAus','Hinzufügen')}${au.filter(a=>a.k==='aus').map(aRow).join('')+g.aus.map(e=>gRow('gAus',e)).join('')||'<p class="dim">Wohnung, Essen, Abos. Ohne Ausgaben zählt alles als verdient.</p>'}
 ${au.some(a=>a.k==='x')?'<h3 style="margin-top:18px">Zählt nicht mit</h3>'+au.filter(a=>a.k==='x').map(aRow).join(''):''}${gHead('Ziel','gGoal',g.goal?'Ändern':'Festlegen')}<p class="dim">${g.goal?`${eur(t)} von ${eur(g.goal)}, das sind ${nf(t/g.goal*100)} %.`:'Mit einem Ziel füllt sich der Vermögens-Kreis.'}</p>
-<p class="dim" style="margin-top:14px">Kurse: Yahoo Finance, oft einige Minuten verzögert. Beträge bleiben auf deinem Handy.</p>`,{none:'Tipp hier und trag deine Anlagen und Einnahmen ein.'})}
+<p class="dim" style="margin-top:14px">Kurse: Yahoo Finance, oft einige Minuten verzögert. Beträge bleiben auf deinem Handy.</p>`,{whole:true,none:'Tipp hier und trag deine Anlagen und Einnahmen ein.'})}
 const tickTx=()=>{const v=netto().y/YEAR*sinceDay(),a=Math.abs(v);return sgn(v)+a.toLocaleString('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4})+' €'};
 
 /* Kurse laden */
@@ -63,7 +63,7 @@ setInterval(()=>{if(!document.hidden)kurse()},60000);
 let gFound=[];
 const gEntry=k=>x=>{const L=G()[k],e=L.find(i=>i.id===x),ein=k==='ein',fs=C.cats.flatMap(c=>c.f.filter(f=>!isStream(f)).map(f=>[f.id,c.n+': '+f.n]));
 sheet(()=>`<h1>${e?esc(e.n):ein?'Neue Einnahme':'Neue Ausgabe'}</h1>${fld('gn','Name',e?.n,'text',ein?'z. B. Gehalt':'z. B. Wohnung')}${fld('ga',ein?'Betrag in Euro, am besten netto':'Betrag in Euro',e?.amt?dec(e.amt):'')}<label>Wie oft<select id="gp">${Object.entries(PER).map(([i,p])=>`<option value="${i}" ${(e?.per||'m')===i?'selected':''}>Pro ${p[0]}</option>`).join('')}</select></label>${fs.length?`<label>Betrag kommt aus<select id="gs"><option value="">dem Betrag oben</option>${fs.map(f=>`<option value="${esc(f[0])}" ${e?.src===f[0]?'selected':''}>${esc(f[1])} (letzte 30 Tage)</option>`).join('')}</select></label>`:''}<button class="btn" data-a="gSave">Speichern</button>${e?'<button class="btn r" data-a="gDel">Löschen</button>':''}`,'#ffd60a');
-A.gSave=()=>{const src=V('gs'),o={n:V('gn').trim()||(src?fs.find(f=>f[0]===src)[1]:''),amt:num(V('ga')),per:V('gp'),src};if(!o.n||!o.amt&&!src)return toast('Name und Betrag fehlen noch.');if(e)Object.assign(e,o);else L.push({id:uid(),t:Date.now(),...o});saveC();close()};
+A.gSave=()=>{const src=V('gs'),o={n:V('gn').trim()||(src?fs.find(f=>f[0]===src)[1]:ein?'Einnahme':'Ausgabe'),amt:num(V('ga')),per:V('gp'),src};if(!o.amt&&!src)return toast('Der Betrag fehlt noch.');if(e)Object.assign(e,o);else L.push({id:uid(),t:Date.now(),...o});saveC();close()};
 A.gDel=()=>{G()[k]=L.filter(i=>i!==e);saveC();close()}};
 let gPx=0;
 function posSheet(p,isNew){const hand=!p.sym;gPx=p.px||0;sheet(()=>`<h1>${esc(p.n||'Eigener Wert')}</h1>${hand?fld('pn','Name',p.n,'text','z. B. Konto, Auto, Gold')+fld('pv','Wert in Euro',p.px?dec(p.px):''):`<p class="dim">${esc(p.sym)}${p.px?', aktuell '+eur(p.px)+' pro Stück':''}</p>${fld('pq','Wie viel hast du davon? (Stück)',qTx(p.q),'decimal','0,015')}<p class="dim num" id="pw" style="margin-top:8px">${p.q?'Wert: '+eur(wert(p)):''}</p>`}${fld('pb','Dafür bezahlt in Euro, wenn du willst',p.buy?dec(p.buy):'')}
