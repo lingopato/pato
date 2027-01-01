@@ -18,6 +18,7 @@ Nur bei neuen Capacitor-Plugins, neuen Android-Berechtigungen, Icon oder App-Nam
 - Scanner prüfen: `gh workflow run scanner.yml` (Kamera und eingetippter Barcode auf einem Android-Emulator).
 
 ## Vermögen
+- Menüpunkt Finanzen (Tab-ID bleibt `biz`): Filter `finT` Einnahmen, Ausgaben (`finPage` in geld.js), Alle Werte (`vBiz`).
 - `www/geld.js`: Menüpunkt Vermögen (`vGeld`, Tab `wealth`), Anlagen, Verlauf (24 Std. bis 5 Jahre, `HS`/`KH`/`GP`), Einnahmen, Ausgaben, Zähler der letzten 24 Stunden. Kurse kommen von Yahoo Finance (inoffizielle Schnittstelle, kein Schlüssel). Nur das Kürzel geht hinaus, nie Mengen oder Beträge. Im Browser blockt CORS die Kurse, echter Abruf nur auf Android (`scanner.yml`, Lauf „geld“).
 
 ## Regeln

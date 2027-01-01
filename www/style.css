@@ -85,3 +85,4 @@ button.mi *{pointer-events:none}
 .gc{width:100%;height:170px;display:block;margin-top:12px;touch-action:pan-y}
 .gx{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:4px}
 #gCard{margin-top:14px}
+.fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px;margin:0 0 14px}.fin button{border-radius:12px;font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--dim)}.fin .on{background:#fff;color:#000}
