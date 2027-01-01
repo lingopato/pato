@@ -1,0 +1,1 @@
+Daten: © Open Food Facts contributors, https://world.openfoodfacts.org, Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Auswahl (DE, AT, CH) und Rundung durch PATO. Diese abgeleitete Datenbank steht ebenfalls unter der ODbL 1.0.
