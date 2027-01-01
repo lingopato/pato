@@ -5,7 +5,7 @@ const Cap=window.Capacitor,isApp=!!Cap?.isNativePlatform?.();
 const plug=n=>isApp?capacitorExports.registerPlugin(n):null;
 const X={};['App','LocalNotifications','Haptics','Filesystem','Share','Camera','StatusBar','SplashScreen','CapacitorBarcodeScanner','CapacitorUpdater','Health'].forEach(n=>X[n]=plug(n));
 const quiet=p=>Promise.resolve(p).catch(()=>{});
-let photoDir='',busy=false,ready=null,remT,remQ=Promise.resolve(),lastCheck=0;
+let photoDir='',busy=false,ready=null,remT,remQ=Promise.resolve(),lastCheck=0,fails=0,againT;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
 const getJson=async u=>{if(isApp){const r=await capacitorExports.CapacitorHttp.get({url:u,headers:{'User-Agent':'PATO-App/1.0','Cache-Control':'no-cache'},connectTimeout:12000,readTimeout:20000});if(r.status<200||r.status>=300)throw Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const offFood=p=>{const n=p?.nutriments||{},g=k=>Math.max(0,+n[k+'_100g']||0),k=g('energy-kcal')||g('energy')/4.184;if(!p||!(p.product_name_de||p.product_name)||!k)return null;return{n:String(p.product_name_de||p.product_name).slice(0,80),br:String(Array.isArray(p.brands)?p.brands.join(', '):p.brands||'').slice(0,40),k,p:g('proteins'),c:g('carbohydrates'),f:g('fat'),g:+p.serving_quantity||100,u:'Portion'}};
@@ -47,14 +47,16 @@ async healthOk(){if(!isApp)return false;try{if(!(await X.Health.isAvailable()).a
 async steps(){if(!isApp||!C.healthOn||!C.ch.some(c=>c.id==='steps'))return;try{for(let i=0;i<3;i++){const k=shift(today(),-i),a=dt(k),b=dt(k);a.setHours(0,0,0,0);b.setDate(b.getDate()+1);b.setHours(0,0,0,0);const r=await X.Health.queryAggregated({dataType:'steps',startDate:a.toISOString(),endDate:new Date(Math.min(+b,Date.now())).toISOString(),bucket:'day',aggregation:'sum'}),n=Math.round((r.samples||[]).reduce((s,x)=>s+(+x.value||0),0)),was=day(k).ch.steps||0;
   if(n>was)edit(k,d=>{d.ch.steps=n;const l=d.log.find(x=>x.auto);if(l){l.v+=n-was;l.t=Date.now()}else d.log.push({t:Date.now(),k:'ch',id:'steps',v:n-was,n:'Schritte (automatisch)',auto:1})})}if(!$('#sheet').open&&!document.activeElement?.matches('input'))render()}catch(e){}},
 // Updates: neue Oberfläche laden, prüfen (SHA-256) und aktivieren. Startet sie nicht sauber, geht die App von selbst zurück.
-async check(manual){if(!isApp){N.status='Updates gibt es nur in der installierten App.';return}if(busy||(!manual&&Date.now()-lastCheck<60000))return;busy=true;lastCheck=Date.now();
+async check(manual){if(!isApp){N.status='Updates gibt es nur in der installierten App.';return}if(busy||(!manual&&Date.now()-lastCheck<60000))return;busy=true;lastCheck=Date.now();clearTimeout(againT);
   try{const m=await getJson(FEED+'manifest.json?t='+Date.now());
     if(!/^\d+\.\d+\.\d+$/.test(m.version)||!/^[0-9a-f]{64}$/.test(m.checksum)||!/^[\w.-]+\.zip$/.test(m.file))throw Error('manifest');
     if(ready&&!newer(m.version,ready.v)){if(manual)N.offer()}
     else if(!newer(m.version,window.PATO_VERSION)){N.status='PATO ist aktuell.';if(manual)toast(N.status)}
     else if(m.nativeApi>NATIVE_LEVEL){N.status='Für Version '+m.version+' brauchst du einmal eine neue APK.';if(manual)toast(N.status)}
     else{N.status='Version '+m.version+' wird geladen …';const b=await X.CapacitorUpdater.download({url:FEED+m.file,version:m.version,checksum:m.checksum});await X.CapacitorUpdater.next({id:b.id});ready={id:b.id,v:m.version,notes:String(m.notes||'').slice(0,90)};N.status='Version '+m.version+' ist bereit.';N.offer();if(!$('#sheet').open&&!typing())render()}
-  }catch(e){N.status='Update-Suche hat nicht geklappt. Bist du online?';if(manual)toast(N.status)}finally{busy=false}},
+    fails=0;
+  // Kein Netz beim Start darf die Suche nicht sperren: nach 5, 10, 20 … höchstens 120 Sekunden nochmal
+  }catch(e){N.status='Update-Suche hat nicht geklappt. Bist du online?';if(manual)toast(N.status);lastCheck=0;againT=setTimeout(()=>{if(!document.hidden)N.check()},Math.min(120,5*2**fails++)*1000)}finally{busy=false}},
 offer(){toast('Update bereit'+(ready.notes?': '+ready.notes:''),'Jetzt laden',()=>N.apply(),12000)},
 apply(){if(ready)quiet(X.CapacitorUpdater.set({id:ready.id}))},
 // Bleibt oben auf jeder Seite stehen, bis das Update geladen ist
@@ -71,6 +73,8 @@ async start(){if(!isApp)return;
   await quiet(L.createChannel({id:'wasser',name:'Wasser',description:'Erinnerungen ans Trinken',importance:4,vibration:true}));
   await quiet(L.createChannel({id:'tag',name:'Tagesabschluss',importance:3}));
   await quiet(L.registerActionTypes({types:[{id:'WASSER',actions:[{id:'w250',title:'+250 ml',foreground:true},{id:'w500',title:'+500 ml',foreground:true}]}]}));
+  addEventListener('online',()=>{fails=0;N.check()});
+  setInterval(()=>{if(!document.hidden)N.check()},5*60000);
   N.resume()}
 };
 // Die Hülle meldet ihren Stand über den User-Agent (capacitor.config.json: appendUserAgent)

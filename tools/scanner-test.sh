@@ -3,6 +3,7 @@
 source tools/emulator-ui.sh
 adb install PATO.apk || exit 1
 adb shell pm grant $P android.permission.CAMERA
+netz
 adb shell am start -W -n $P/.MainActivity; sleep 30
 adb shell input keyevent HOME; sleep 8; adb shell am start -W -n $P/.MainActivity
 for n in $(seq 15); do ui | grep -q "berspringen" && break; sleep 4; done

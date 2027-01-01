@@ -3,6 +3,7 @@
 source tools/emulator-ui.sh
 adb install PATO.apk || exit 1
 adb logcat -c
+netz
 adb shell am start -W -n $P/.MainActivity; sleep 20; adb exec-out screencap -p > shots/1-start.png
 sleep 25; adb exec-out screencap -p > shots/2-update.png
 adb shell input keyevent HOME; sleep 8
