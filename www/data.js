@@ -112,4 +112,8 @@ remind:{on:false,from:9,to:21,every:2,eve:false,eveAt:20},
 rest:90,auto:true,healthOn:false,
 ex:[['squat','Kniebeuge mit Hantel',3,'8–12'],['pu','Liegestütze',3,'8–15'],['row','Rudern mit Hantel',3,'8–12'],['rdl','Rumänisches Kreuzheben',3,'8–12'],['ohp','Schulterdrücken',2,'8–12'],['plank','Plank (Sekunden)',3,'30–60'],['curl','Bizepscurls',3,'10–12'],['tri','Trizepsdrücken über Kopf',3,'10–12'],['lunge','Ausfallschritte',3,'8–12'],['floor','Bankdrücken am Boden',3,'8–12'],['lat','Seitheben',3,'12–15'],['calf','Wadenheben',3,'12–20']].map(a=>({id:a[0],n:a[1],s:a[2],r:a[3]})),
 plans:[{id:'full',n:'Ganzkörper',ex:['squat','pu','row','rdl','ohp','plank']},{id:'arms',n:'Arme und Schultern',ex:['ohp','lat','curl','tri']}],
+supps:[
+{id:'crea',n:'Creatin',dose:'5 g Creatin-Monohydrat',every:1,vals:[['Creatin','5 g']]},
+{id:'zink',n:'ESN Zink',dose:'1 Kapsel',every:1,vals:[['Zink (Bisglycinat)','25 mg']],src:'esn.com, Januar 2027'},
+{id:'d3k2',n:'ESN Vitamin D3+K2 Daily',dose:'1 Tablette',every:1,vals:[['Vitamin D3','25 µg (1.000 I.E.)'],['Vitamin K2','45 µg']],src:'esn.com, Januar 2027'}],
 foods:[],meas:[]};

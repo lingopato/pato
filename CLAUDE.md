@@ -12,6 +12,11 @@ Laufwerk D speichert keine Besitzer. Auf diesem PC deshalb `git -c safe.director
 ## Wann doch eine neue APK nötig ist
 Nur bei neuen Capacitor-Plugins, neuen Android-Berechtigungen, Icon oder App-Name. Dann `NATIVE_API` in `www/native.js` und `PatoShell/N` in `capacitor.config.json` gemeinsam um 1 erhöhen; der Workflow „APK bauen“ erstellt ein Release. Vorher prüfen, ob ein eingebautes Plugin reicht: Kamera, Barcode, Benachrichtigungen, Dateien, Teilen, Haptik, Standort, Bewegungssensor, Schrittzähler, Health Connect, Spracherkennung, Sprachausgabe, Fingerabdruck, Wachhalten, Browser, Zwischenablage, Netzwerk, HTTP ohne CORS.
 
+## Lebensmittel
+- `www/bls.js`: 7.140 Grundlebensmittel (BLS 4.0, CC BY 4.0), erzeugt mit `tools/bls.py`.
+- Branch `produkte`: Supermarkt-Produkte mit Barcode (Open Food Facts, ODbL). Der Workflow „Produkt-Datenbank erneuern“ baut ihn monatlich mit `tools/produkte.py`. Quellenhinweis in den Einstellungen nicht entfernen.
+- Scanner prüfen: `gh workflow run scanner.yml` (Kamera und eingetippter Barcode auf einem Android-Emulator).
+
 ## Regeln
 - Daten liegen in localStorage (`pato:cfg`, `pato:d:JJJJ-MM-TT`), Fotos im App-Ordner. Schlüssel, Feldnamen und IDs nie umbenennen, ohne alte Daten zu übernehmen.
 - Benachrichtigungen immer mit `isExactNotification:false` planen, sonst öffnet Android jedes Mal die Seite „Wecker und Erinnerungen“.

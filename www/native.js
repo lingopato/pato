@@ -9,7 +9,12 @@ let photoDir='',busy=false,ready=null,remT,remQ=Promise.resolve(),lastCheck=0;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
 const getJson=async u=>{if(isApp){const r=await capacitorExports.CapacitorHttp.get({url:u,headers:{'User-Agent':'PATO-App/1.0','Cache-Control':'no-cache'},connectTimeout:12000,readTimeout:20000});if(r.status<200||r.status>=300)throw Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const offFood=p=>{const n=p?.nutriments||{},g=k=>Math.max(0,+n[k+'_100g']||0),k=g('energy-kcal')||g('energy')/4.184;if(!p||!(p.product_name_de||p.product_name)||!k)return null;return{n:String(p.product_name_de||p.product_name).slice(0,80),br:String(Array.isArray(p.brands)?p.brands.join(', '):p.brands||'').slice(0,40),k,p:g('proteins'),c:g('carbohydrates'),f:g('fat'),g:+p.serving_quantity||100,u:'Portion'}};
-const F='product_name,product_name_de,brands,nutriments,serving_quantity';
+const F='product_name,product_name_de,generic_name_de,brands,nutriments,serving_quantity';
+const PRODUKTE=FEED.replace(/updates\/$/,'produkte/'),shards={};
+const shard=async p=>{if(p in shards)return shards[p];try{return shards[p]=await getJson(PRODUKTE+p+'.json')}catch(e){if(/404/.test(e.message))return shards[p]=null;throw e}};
+const fromDb=r=>({n:String(r[0]),br:String(r[1]||''),k:+r[2]||0,p:+r[3]||0,c:+r[4]||0,f:+r[5]||0,g:+r[6]||100,u:'Portion'});
+// Gültige Produktnummer aus Strichcode oder GS1-QR-Code holen, sonst ''. Die Prüfziffer fängt Lesefehler und fremde Codes ab
+const eanOf=t=>{t=String(t).trim();const m=t.match(/\/01\/(\d{14})(?!\d)/)||t.match(/^\(?01\)?(\d{14})(?!\d)/)||t.match(/^(\d{8}|\d{12,14})$/);if(!m)return'';let c=m[1],s=0;[...c].reverse().forEach((z,i)=>s+=z*(i%2?3:1));if(s%10)return'';return c.length===14&&c[0]==='0'?c.slice(1):c};
 const N={
 on:isApp,status:'Updates kommen automatisch.',
 tap(big){if(isApp)quiet(big?X.Haptics.notification({type:'SUCCESS'}):X.Haptics.impact({style:'LIGHT'}))},
@@ -18,8 +23,15 @@ async photo(){
   if(isApp){const r=await X.Camera.takePhoto({quality:82,targetWidth:1440,targetHeight:1920,correctOrientation:true,saveToGallery:false});if(!r?.uri)return null;const f='photos/'+Date.now()+'.jpg';await quiet(X.Filesystem.mkdir({path:'photos',directory:'DATA',recursive:true}));await X.Filesystem.copy({from:r.uri,to:f,toDirectory:'DATA'});return f}
   return new Promise(res=>{const i=document.getElementById('photoFile');i.onchange=()=>{const f=i.files[0];i.value='';if(!f)return res(null);const m=new Image();m.onload=()=>{const s=Math.min(1,640/m.width),c=document.createElement('canvas');c.width=m.width*s;c.height=m.height*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(m.src);res(c.toDataURL('image/jpeg',.7))};m.onerror=()=>res(null);m.src=URL.createObjectURL(f)};i.oncancel=()=>res(null);i.click()})},
 unphoto(f){if(isApp&&f.startsWith('photos/'))quiet(X.Filesystem.deleteFile({path:f,directory:'DATA'}))},
-async scan(){if(!isApp)throw Error('nur App');const r=await X.CapacitorBarcodeScanner.scanBarcode({hint:17,scanInstructions:'Barcode in den Rahmen halten',scanButton:false,scanText:' ',cameraDirection:1,scanOrientation:1,android:{scanningLibrary:'zxing'}});return String(r?.ScanResult||'').replace(/\D/g,'')},
-async product(c){const r=await getJson('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields='+F);return offFood(r.product)},
+async scan(){if(!isApp)throw Error('nur App');const r=await X.CapacitorBarcodeScanner.scanBarcode({hint:17,scanInstructions:'Barcode in den Rahmen halten',scanButton:false,scanText:' ',cameraDirection:1,scanOrientation:1,android:{scanningLibrary:'zxing'}});return String(r?.ScanResult||'')},
+// Barcode: erst die eigene Datenbank auf GitHub, dann Open Food Facts direkt. Liefert {f} oder {name,brand} (ohne Nährwerte) oder {}; ohne Antwort: Fehler
+async product(code){
+  const c=code.replace(/^0+/,'').padStart(13,'0');let down=0;
+  try{const r=(await shard('b/'+c.slice(-3)))?.[c];if(r)return{f:fromDb(r)}}catch(e){down++}
+  for(let i=0;i<2;i++)try{const r=await getJson('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields='+F),f=offFood(r.product);if(f)return{f};const p=r.product;return p?{name:String(p.product_name_de||p.product_name||p.generic_name_de||'').slice(0,80)}:{}}catch(e){if(/404/.test(e.message))return{};if(!i)await new Promise(r=>setTimeout(r,2500));else down++}
+  if(down)throw Error('offline');return{}},
+// Namenssuche in der eigenen Datenbank
+async find(words){const w=words.filter(x=>x.length>2).sort((x,y)=>y.length-x.length)[0];if(!w)return[];const l=await shard('n/_'+w.slice(0,3))||[];return l.filter(r=>{const m=norm(r[0]),t=m+" "+norm(r[1]);return m.length>1&&words.every(x=>t.includes(x))}).slice(0,60).map(fromDb)},
 async search(q){const r=await getJson('https://world.openfoodfacts.org/cgi/search.pl?action=process&json=1&page_size=25&cc=de&lc=de&search_terms='+encodeURIComponent(q)+'&fields='+F);return(r.products||[]).map(offFood).filter(Boolean)},
 async allow(){if(!isApp)return false;let p=await X.LocalNotifications.checkPermissions();if(p.display!=='granted')p=await X.LocalNotifications.requestPermissions();return p.display==='granted'},
 remind(){if(!isApp)return;clearTimeout(remT);remT=setTimeout(()=>{remQ=remQ.then(()=>quiet(N._remind()))},400)},
