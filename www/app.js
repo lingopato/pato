@@ -13,7 +13,7 @@ const today=()=>key(new Date());
 const fd=(k,o={day:'numeric',month:'short'})=>dt(k).toLocaleDateString('de-DE',o);
 // Uhrzeit eines Eintrags; an einem anderen Tag nachgetragen: mit Datum
 const tm=(t,k)=>{if(!t)return'';const d=new Date(t),h=pad(d.getHours())+':'+pad(d.getMinutes());return key(d)===k?h+' Uhr':'nachgetragen '+fd(key(d))+', '+h+' Uhr'};
-const P={home:'<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.5a4.500 4.500 0 1 0 4.500 4.500"/><path d="M12 3h1M12 7.500h1"/>',food:'<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 21v-7h-2.500c0-6 1-10 2.500-11z"/>',train:'<path d="M3 9.500v5M6.500 7v10M17.500 7v10M21 9.500v5M6.500 12h11"/>',biz:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/><path d="M16 8l4-4M16.500 4H20v3.500"/>',body:'<circle cx="12" cy="4.500" r="2"/><path d="M5 9.500c4 1.300 10 1.300 14 0M9.500 10.500V15L8 21M14.500 10.500V15l1.500 6M9.500 15h5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',cam:'<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',code:'<path d="M4 6v12M7.500 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',drop:'<path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const P={wealth:'<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/><path d="M3 21h18"/>',home:'<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.5a4.500 4.500 0 1 0 4.500 4.500"/><path d="M12 3h1M12 7.500h1"/>',food:'<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 21v-7h-2.500c0-6 1-10 2.500-11z"/>',train:'<path d="M3 9.500v5M6.500 7v10M17.500 7v10M21 9.500v5M6.500 12h11"/>',biz:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/><path d="M16 8l4-4M16.500 4H20v3.500"/>',body:'<circle cx="12" cy="4.500" r="2"/><path d="M5 9.500c4 1.300 10 1.300 14 0M9.500 10.500V15L8 21M14.500 10.500V15l1.500 6M9.500 15h5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',cam:'<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',code:'<path d="M4 6v12M7.500 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',drop:'<path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------- Speicher ---------- */
@@ -34,7 +34,7 @@ const keys=()=>Object.keys(D).sort();
 
 /* ---------- Zustand ---------- */
 let autoT=0,tab='home',cur=today(),last=today(),catId=C.cats[0]?.id,range=7,metric=null,meas='kg',pa=null,pb=null,sheetFn=null,rest=null;
-const COL={home:'#fff',food:'var(--food)',train:'var(--move)',biz:'var(--biz)',body:'var(--body)'};
+const COL={home:'#fff',food:'var(--food)',train:'var(--move)',biz:'var(--biz)',wealth:'#ffd60a',body:'var(--body)'};
 
 /* ---------- Rechnen ---------- */
 const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
@@ -153,9 +153,9 @@ ${sec('k.bel','Blähbauch',d.bel!=null?[{n:['Ruhig','Leicht','Deutlich','Stark']
 ${sec('k.photo','Fortschrittsfotos',photoR(d,ph.length),`${inn(photoCard(d))}${ph.length>1?`<div style="margin-top:16px"><div class="ph">${ph.slice(0,60).map(p=>phBtn(p,p.k)).join('')}</div><button class="btn q" data-a="compare">Fotos vergleichen</button></div>`:''}`)}`}
 
 /* ---------- Anzeige ---------- */
-const TABS=[['home','Heute'],['food','Essen'],['train','Training'],['biz','Business'],['body','Körper']];
+const TABS=[['home','Heute'],['food','Essen'],['train','Training'],['biz','Business'],['wealth','Vermögen'],['body','Körper']];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-a="tab" data-x="${t[0]}">${ic(t[0])}${t[1]}</button>`).join('');
-function render(){const V={home:vHome,food:vFood,train:vTrain,biz:vBiz,body:vBody};const sc=[...document.querySelectorAll('#view .s,#view .ph')].map(e=>e.scrollLeft);secs={};let html=V[tab]();const any=Object.values(secs).some(Boolean);$('#view').innerHTML=N.banner()+html.replace('<!--alle-->',()=>Object.keys(secs).length?`<div class="all"><span class="dim">Kreis antippen zum Eintragen</span><button class="link" style="--c:var(--dim)" data-a="foldAll">${any?'Alle zuklappen':'Alle aufklappen'}</button></div>`:'');document.querySelectorAll('#view .s,#view .ph').forEach((e,i)=>e.scrollLeft=sc[i]||0);const i=TABS.findIndex(t=>t[0]===tab);$('#tabs').style.setProperty('--n',i);$('#tabs').style.setProperty('--c',COL[tab]);document.querySelectorAll('#tabs button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-current',i===j?'page':'false')})}
+function render(){const V={home:vHome,food:vFood,train:vTrain,biz:vBiz,wealth:vGeld,body:vBody};const sc=[...document.querySelectorAll('#view .s,#view .ph')].map(e=>e.scrollLeft);secs={};let html=V[tab]();const any=Object.values(secs).some(Boolean);$('#view').innerHTML=N.banner()+html.replace('<!--alle-->',()=>Object.keys(secs).length?`<div class="all"><span class="dim">Kreis antippen zum Eintragen</span><button class="link" style="--c:var(--dim)" data-a="foldAll">${any?'Alle zuklappen':'Alle aufklappen'}</button></div>`:'');document.querySelectorAll('#view .s,#view .ph').forEach((e,i)=>e.scrollLeft=sc[i]||0);const i=TABS.findIndex(t=>t[0]===tab);$('#tabs').style.setProperty('--n',i);$('#tabs').style.setProperty('--c',COL[tab]);document.querySelectorAll('#tabs button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-current',i===j?'page':'false')})}
 let tt;function toast(t,act,fn,ms=4000){const e=$('#toast');e.textContent='';const s=document.createElement('span');s.textContent=t;e.append(s);if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{e.classList.remove('on');fn()};e.append(b)}e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms);if($('#sheet').open)$('#sheet').append(e);else document.body.append(e)}
 function sheet(fn,c='#fff'){sheetFn=fn;$('#sheetBody').style.setProperty('--c',c);$('#sheetBody').innerHTML=fn();if(!$('#sheet').open){$('#sheet').showModal();document.activeElement?.blur()}$('#sheet').scrollTop=0}
 const resheet=()=>{if($('#sheet').open&&sheetFn){const y=$('#sheet').scrollTop;$('#sheetBody').innerHTML=sheetFn();$('#sheet').scrollTop=y}};
@@ -273,7 +273,7 @@ catTpl:x=>{grab();const[p,f]=TPL[x];Object.assign(E.o,{n:x,per:p,f:f.map(a=>({id
 updNow:()=>N.apply(),
 fold:x=>{C.auf={...C.auf,[x]:!secs[x]};saveC()},foldAll:()=>{const v=!Object.values(secs).some(Boolean);C.auf={...C.auf};Object.keys(secs).forEach(i=>C.auf[i]=v);saveC()},
 rbN:x=>{C.rb={...rbSet(),n:+x};if(!+x&&!C.rb.a)Object.assign(C.rb,{a:shift(today(),-29),b:today()});saveC()},
-tab:x=>{tab=x;scrollTo(0,0);N.tap()},ring:x=>{const[t,i]=x.split('|');if(i)catId=i;tab=t;scrollTo(0,0)},day:x=>{cur=x},week:x=>{const k=shift(cur,+x);cur=k>today()?today():k},close,
+tab:x=>{tab=x;scrollTo(0,0);N.tap();if(gTab())verlauf()},ring:x=>{const[t,i]=x.split('|');if(i)catId=i;tab=t;scrollTo(0,0)},day:x=>{cur=x},week:x=>{const k=shift(cur,+x);cur=k>today()?today():k},close,
 log:()=>sheet(sLog),settings:()=>sheet(sSet,'#fff'),badges:()=>sheet(sBadges),water:()=>sheet(sWater,'var(--water)'),
 wAdd:x=>{const[m,n]=x.split('|');edit(cur,d=>d.w.push({ml:+m,n,t:now()}));N.tap();N.remind();toast(nf(m)+' ml '+n,'Rückgängig',()=>{edit(cur,d=>d.w.pop());N.remind();render();resheet()})},
 wOwn:()=>{const m=num(V('wm'));if(m)A.wAdd(m+'|Stilles Wasser');else toast('Trag eine Menge in ml ein.')},wDel:x=>{edit(cur,d=>d.w.splice(+x,1));N.remind()},
@@ -325,6 +325,6 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.tagName==='INPUT'&&t.id!=='fq'){e.preventDefault();t.blur();if($('#sheet').contains(t))$('#sheetBody .btn:not(.q):not(.r)')?.click()}if(e.key==='Enter'&&e.target.id==='fq'){e.preventDefault();e.target.blur();A.foodNet()}});
 $('#importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}if(!o||o.pato!==1||!o.cfg||typeof o.days!=='object')return toast('Das ist keine PATO-Sicherung.');ask('Sicherung einspielen?','Tage aus der Sicherung ersetzen die gleichen Tage auf diesem Handy. Andere Tage bleiben.','Einspielen',()=>{for(const[k,v]of Object.entries(o.days))if(/^\d{4}-\d\d-\d\d$/.test(k))put('pato:d:'+k,v);put('pato:cfg',o.cfg);location.reload()})});
 const wake=()=>{if(today()!==last){if(cur===last)cur=today();last=today();if(!$('#sheet').open)render()}};
-setInterval(wake,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();N.resume();kurse();dollar()}});
+setInterval(wake,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();N.resume();kurse();dollar();if(gTab())verlauf()}});
 render();if(!C.setup)sheet(sSetup);
-N.start();kurse();dollar();
+N.start();kurse();dollar();verlauf();

@@ -18,12 +18,13 @@ Nur bei neuen Capacitor-Plugins, neuen Android-Berechtigungen, Icon oder App-Nam
 - Scanner prüfen: `gh workflow run scanner.yml` (Kamera und eingetippter Barcode auf einem Android-Emulator).
 
 ## Vermögen
-- `www/geld.js`: Anlagen, Einnahmen, Ausgaben, Live-Zähler. Kurse kommen von Yahoo Finance (inoffizielle Schnittstelle, kein Schlüssel). Nur das Kürzel geht hinaus, nie Mengen oder Beträge. Im Browser blockt CORS die Kurse, echter Abruf nur auf Android (`scanner.yml`, Lauf „geld“).
+- `www/geld.js`: Menüpunkt Vermögen (`vGeld`, Tab `wealth`), Anlagen, Verlauf (24 Std. bis 5 Jahre, `HS`/`KH`/`GP`), Einnahmen, Ausgaben, Zähler der letzten 24 Stunden. Kurse kommen von Yahoo Finance (inoffizielle Schnittstelle, kein Schlüssel). Nur das Kürzel geht hinaus, nie Mengen oder Beträge. Im Browser blockt CORS die Kurse, echter Abruf nur auf Android (`scanner.yml`, Lauf „geld“).
 
 ## Regeln
 - Daten liegen in localStorage (`pato:cfg`, `pato:d:JJJJ-MM-TT`), Fotos im App-Ordner. Schlüssel, Feldnamen und IDs nie umbenennen, ohne alte Daten zu übernehmen.
 - Benachrichtigungen immer mit `isExactNotification:false` planen, sonst öffnet Android jedes Mal die Seite „Wecker und Erinnerungen“.
-- GitHub liefert `manifest.json` bis zu 5 Minuten aus dem Zwischenspeicher, ein Update ist also nicht sofort auf dem Handy.
+- Die App fragt `manifest.json` ab 1.0.22 zuerst über api.github.com ab (sofort aktuell), sonst über raw.githubusercontent.com (bis zu 5 Minuten alt).
+- Nach jedem Push prüfen, ob Manifest, Zip und SHA-256 im Feed stimmen.
 - Jeder Eintrag bekommt einen Zeitstempel `t`.
 - Das Repo ist öffentlich: keine persönlichen Daten, Schlüssel oder Passwörter hinein.
 - `.signing/` nie löschen oder committen. Ohne diesen Schlüssel lässt sich die installierte App nicht mehr durch eine neue APK ersetzen.

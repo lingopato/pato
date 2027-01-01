@@ -7,7 +7,7 @@ const X={};['App','LocalNotifications','Haptics','Filesystem','Share','Camera','
 const quiet=p=>Promise.resolve(p).catch(()=>{});
 let photoDir='',busy=false,ready=null,remT,remQ=Promise.resolve(),lastCheck=0,fails=0,againT;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
-const getJson=async u=>{if(isApp){const r=await capacitorExports.CapacitorHttp.get({url:u,headers:{'User-Agent':'PATO-App/1.0','Cache-Control':'no-cache'},connectTimeout:12000,readTimeout:20000});if(r.status<200||r.status>=300)throw Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+const getJson=async(u,h)=>{if(isApp){const r=await capacitorExports.CapacitorHttp.get({url:u,headers:{'User-Agent':'PATO-App/1.0','Cache-Control':'no-cache',...h},connectTimeout:12000,readTimeout:20000});if(r.status<200||r.status>=300)throw Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}const r=await fetch(u,{cache:'no-store',headers:h||{}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const offFood=p=>{const n=p?.nutriments||{},g=k=>Math.max(0,+n[k+'_100g']||0),k=g('energy-kcal')||g('energy')/4.184;if(!p||!(p.product_name_de||p.product_name)||!k)return null;return{n:String(p.product_name_de||p.product_name).slice(0,80),br:String(Array.isArray(p.brands)?p.brands.join(', '):p.brands||'').slice(0,40),k,p:g('proteins'),c:g('carbohydrates'),f:g('fat'),g:+p.serving_quantity||100,u:'Portion'}};
 const F='product_name,product_name_de,generic_name_de,brands,nutriments,serving_quantity';
 const PRODUKTE=FEED.replace(/updates\/$/,'produkte/'),shards={};
@@ -48,7 +48,9 @@ async steps(){if(!isApp||!C.healthOn||!C.ch.some(c=>c.id==='steps'))return;try{f
   if(n>was)edit(k,d=>{d.ch.steps=n;const l=d.log.find(x=>x.auto);if(l){l.v+=n-was;l.t=Date.now()}else d.log.push({t:Date.now(),k:'ch',id:'steps',v:n-was,n:'Schritte (automatisch)',auto:1})})}if(!$('#sheet').open&&!document.activeElement?.matches('input'))render()}catch(e){}},
 // Updates: neue Oberfläche laden, prüfen (SHA-256) und aktivieren. Startet sie nicht sauber, geht die App von selbst zurück.
 async check(manual){if(!isApp){N.status='Updates gibt es nur in der installierten App.';return}if(busy||(!manual&&Date.now()-lastCheck<60000))return;busy=true;lastCheck=Date.now();clearTimeout(againT);
-  try{const m=await getJson(FEED+'manifest.json?t='+Date.now());
+  try{let m;
+    // GitHub direkt kennt neue Versionen sofort, der Zwischenspeicher (FEED) bis zu 5 Minuten später
+    try{m=await getJson('https://api.github.com/repos/lingopato/pato/contents/manifest.json?ref=updates',{Accept:'application/vnd.github.raw+json'});if(!m.version)throw 0}catch(e){m=await getJson(FEED+'manifest.json?t='+Date.now())}
     if(!/^\d+\.\d+\.\d+$/.test(m.version)||!/^[0-9a-f]{64}$/.test(m.checksum)||!/^[\w.-]+\.zip$/.test(m.file))throw Error('manifest');
     if(ready&&!newer(m.version,ready.v)){if(manual)N.offer()}
     else if(!newer(m.version,window.PATO_VERSION)){N.status='PATO ist aktuell.';if(manual)toast(N.status)}
