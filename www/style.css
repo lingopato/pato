@@ -86,3 +86,4 @@ button.mi *{pointer-events:none}
 .gx{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:4px}
 #gCard{margin-top:14px}
 .fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px;margin:0 0 14px}.fin button{border-radius:12px;font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--dim)}.fin .on{background:#fff;color:#000}
+.live{margin:6px 0 14px}.lv{font-size:38px;font-weight:760;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}.lb{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:10px}.lb i{display:block;height:100%;border-radius:4px}@media(max-width:350px){.lv{font-size:32px}}
