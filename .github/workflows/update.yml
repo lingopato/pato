@@ -1,0 +1,26 @@
+name: Update verteilen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['www/**', '.github/workflows/update.yml']
+permissions: {contents: write}
+concurrency: {group: update, cancel-in-progress: false}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: for f in www/*.js; do node --check "$f"; done
+      - name: Paket bauen und auf den Branch updates legen
+        run: |
+          V="1.0.$(git rev-list --count HEAD)"
+          echo "window.PATO_VERSION=\"$V\";" > www/version.js
+          mkdir out && (cd www && zip -qr "../out/pato-$V.zip" .)
+          V="$V" NOTES="$(git log -1 --pretty=%s)" node -e '
+            const fs=require("fs"),f="pato-"+process.env.V+".zip",api=+fs.readFileSync("www/native.js","utf8").match(/NATIVE_API=(\d+)/)[1];
+            fs.writeFileSync("out/manifest.json",JSON.stringify({version:process.env.V,file:f,checksum:require("crypto").createHash("sha256").update(fs.readFileSync("out/"+f)).digest("hex"),nativeApi:api,notes:process.env.NOTES}))'
+          cd out && git init -q -b updates && git add . && git -c user.name=pato-bot -c user.email=pato-bot@users.noreply.github.com commit -qm "$V"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" updates

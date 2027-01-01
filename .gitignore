@@ -1,0 +1,6 @@
+node_modules/
+.signing/
+.claude/settings.local.json
+*.apk
+*.p12
+android/app/src/main/assets/public/

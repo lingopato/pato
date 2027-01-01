@@ -1,0 +1,4 @@
+{"appId":"app.pato.tracker","appName":"PATO","webDir":"www","backgroundColor":"#000000","android":{"appendUserAgent":"PatoShell/1","backgroundColor":"#000000"},
+"plugins":{"CapacitorUpdater":{"autoUpdate":false,"statsUrl":"","channelUrl":"","updateUrl":"","appReadyTimeout":15000,"resetWhenUpdate":true},
+"SplashScreen":{"launchAutoHide":true,"launchShowDuration":600,"backgroundColor":"#000000"},
+"LocalNotifications":{"smallIcon":"ic_stat_pato","iconColor":"#FF2D55"}}}

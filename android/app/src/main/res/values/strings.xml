@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PATO</string>
+    <string name="title_activity_main">PATO</string>
+    <string name="package_name">app.pato.tracker</string>
+    <string name="custom_url_scheme">app.pato.tracker</string>
+</resources>

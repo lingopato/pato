@@ -1,0 +1,35 @@
+name: APK bauen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/apk.yml']
+permissions: {contents: write}
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21, cache: gradle}
+      - run: npm ci
+      - run: echo "PATO_BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+      - run: echo "window.PATO_VERSION=\"1.0.$PATO_BUILD\";" > www/version.js
+      - run: npx cap sync android
+      - name: APK bauen und signieren
+        env:
+          KEY_B64: ${{ secrets.PATO_KEYSTORE_B64 }}
+          PATO_KEY_PASSWORD: ${{ secrets.PATO_KEY_PASSWORD }}
+          PATO_KEYSTORE: ${{ runner.temp }}/pato.p12
+        run: |
+          echo "$KEY_B64" | base64 -d > "$PATO_KEYSTORE"
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon --console=plain
+          cp app/build/outputs/apk/release/app-release.apk ../PATO.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs ../PATO.apk
+      - name: Veröffentlichen
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release create "v1.0.$PATO_BUILD" PATO.apk --title "PATO 1.0.$PATO_BUILD" --notes "Datei PATO.apk auf dem Handy öffnen und installieren." --latest
