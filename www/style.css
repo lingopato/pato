@@ -66,3 +66,7 @@ dialog::backdrop{background:#000a}dialog[open]{animation:up .32s cubic-bezier(.2
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(var(--sb) + 92px);transform:translate(-50%,260px);transition:transform .35s;background:#3a3a3cf5;border-radius:24px;padding:4px 18px;min-height:48px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);font-size:15px;font-weight:600;box-shadow:0 8px 30px #000a}#toast.on{transform:translate(-50%,0)}#toast button{color:var(--food);font-weight:700}
 @media(max-width:350px){#tabs button{font-size:13px;letter-spacing:-.06em}.big{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rh{margin:-6px 0 8px}.leg small{display:block}.leg b{font-size:20px}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.rg>button{font-size:13px;letter-spacing:-.01em;hyphens:auto;line-height:1.25;overflow-wrap:anywhere}.rg small{display:block;font-size:13px}
+.rw{position:relative;display:block;width:82px;margin:0 auto 6px}.rw b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
+.chev svg{transform:rotate(90deg);transition:transform .2s}.chev.up svg{transform:rotate(-90deg)}
