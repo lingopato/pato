@@ -116,4 +116,4 @@ supps:[
 {id:'crea',n:'Creatin',dose:'5 g Creatin-Monohydrat',every:1,vals:[['Creatin','5 g']]},
 {id:'zink',n:'ESN Zink',dose:'1 Kapsel',every:1,vals:[['Zink (Bisglycinat)','25 mg']],src:'esn.com, Januar 2027'},
 {id:'d3k2',n:'ESN Vitamin D3+K2 Daily',dose:'1 Tablette',every:1,vals:[['Vitamin D3','25 µg (1.000 I.E.)'],['Vitamin K2','45 µg']],src:'esn.com, Januar 2027'}],
-foods:[],meas:[],auf:{},rb:{n:30},geld:{pos:[],ein:[],aus:[],kurs:true,goal:0}};
+foods:[],meas:[],auf:{},rb:{n:30},geld:{pos:[],ein:[],aus:[],kurs:true,goal:0},calc:{s:0,p:.0038,z:0,fx:0,fxT:0}};
