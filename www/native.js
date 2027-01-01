@@ -16,6 +16,7 @@ const fromDb=r=>({n:String(r[0]),br:String(r[1]||''),k:+r[2]||0,p:+r[3]||0,c:+r[
 // Gültige Produktnummer aus Strichcode oder GS1-QR-Code holen, sonst ''. Die Prüfziffer fängt Lesefehler und fremde Codes ab
 const eanOf=t=>{t=String(t).trim();const m=t.match(/\/01\/(\d{14})(?!\d)/)||t.match(/^\(?01\)?(\d{14})(?!\d)/)||t.match(/^(\d{8}|\d{12,14})$/);if(!m)return'';let c=m[1],s=0;[...c].reverse().forEach((z,i)=>s+=z*(i%2?3:1));if(s%10)return'';return c.length===14&&c[0]==='0'?c.slice(1):c};
 const N={
+json:u=>getJson(u),
 on:isApp,status:'Updates kommen automatisch.',
 tap(big){if(isApp)quiet(big?X.Haptics.notification({type:'SUCCESS'}):X.Haptics.impact({style:'LIGHT'}))},
 src:f=>/^(data:image\/|blob:)/.test(f)?f:photoDir?Cap.convertFileSrc(photoDir+'/'+f):'',

@@ -1,0 +1,69 @@
+'use strict';
+/* ---------- Vermögen und Verdienst ----------
+   C.geld.pos: Anlagen {id,n,sym,q,buy,px,chg,old,t}. Preise in Euro je Stück, ohne sym von Hand (px = Wert, q = 1).
+   C.geld.ein / aus: {id,n,amt,per,src}. src = Business-Feld, dann zählt die Summe der letzten 30 Tage.
+   Abgefragt wird nur das Kürzel, Mengen und Beträge bleiben auf dem Handy. */
+const G=()=>C.geld,GCOL=['#ffd60a','#1eeaef','#bf5af2','#30d158','#ff9f0a','#5e9bff','#ff6fae','#64d2ff'];
+const YEAR=365*86400,PER={d:['Tag',365],w:['Woche',365/7],m:['Monat',12],q:['Quartal',4],y:['Jahr',1]};
+// Mengen: „0.015“ ist immer 0,015 und nie 15
+const qty=s=>{s=String(s??'').trim();return/^0?\.\d+$/.test(s)?+s:num(s)};
+const qTx=v=>v?String(+(+v).toFixed(8)).replace('.',','):'';
+const sgn=v=>v<0?'−':'';
+const eur=v=>{const a=Math.abs(v);return sgn(v)+(a>=100?nf(a,0)+' €':a>=.01||!a?a.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':nf(a*100,a<.0001?4:3)+' ct')};
+const eurS=v=>{const a=Math.abs(v);return a>=1e6?sgn(v)+nf(a/1e6,2)+' Mio':a>=10000?sgn(v)+nf(a/1000,a<1e5?1:0)+'k €':eur(v)};
+const wert=p=>(p.q||0)*(p.px||0),total=()=>sum(G().pos,wert);
+const perYear=e=>e.src?sum(Array.from({length:30},(_,i)=>shift(today(),-i)),k=>D[k]?.biz?.[e.src])/30*365:(e.amt||0)*(PER[e.per]||PER.m)[1];
+const kursYear=()=>sum(G().pos.filter(p=>p.old>0),p=>p.q*(p.px-p.old)),kursDay=()=>sum(G().pos.filter(p=>p.chg),p=>wert(p)-wert(p)/(1+p.chg/100));
+const netto=()=>{const e=sum(G().ein,perYear),a=sum(G().aus,perYear),k=G().kurs?kursYear():0;return{e,a,k,y:e-a+k}};
+const sinceDay=()=>{const d=new Date();return(d-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/1000};
+const snap=()=>{const t=Math.round(total()*100)/100;if(t&&day(today()).geld!==t)edit(today(),d=>{d.geld=t})};
+const hasG=()=>G().pos.length||G().ein.length||G().aus.length;
+// Kreise füllen sich mit der laufenden Minute, Stunde, dem Tag und dem Jahr
+function timeRings(){const n=netto().y,s=sinceDay(),d=new Date(),y0=new Date(d.getFullYear(),0,1),c=n<0?'#ff453a':null,r=(l,p,v,f)=>({n:l,p,c:c||f,t:eurS(v)});
+return[r('pro Sekunde',1,n/YEAR,'#64d2ff'),r('pro Minute',s%60/60,n/YEAR*60,'#1eeaef'),r('pro Stunde',s%3600/3600,n/365/24,'#30d158'),r('pro Tag',s/86400,n/365,'#a8f000'),r('pro Monat',(d.getDate()-1+s/86400)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),n/12,'#ffd60a'),r('pro Jahr',(d-y0)/(new Date(d.getFullYear()+1,0,1)-y0),n,'#ff9f0a')]}
+function gRings(){if(!hasG())return[];const t=total(),k=kursDay(),g=G().goal,o=[];if(G().pos.length){o.push({n:g?'Vermögen, Ziel '+eurS(g):'Vermögen',p:g?t/g:1,c:'#ffd60a',t:eurS(t)});if(G().pos.some(p=>p.chg!=null))o.push({n:'Kurse heute',p:1,c:k<0?'#ff453a':'#30d158',t:(k>0?'+':'')+eurS(k)})}
+return G().ein.length||G().aus.length||G().kurs&&kursYear()?[...o,...timeRings()]:o}
+const gHead=(t,a,l)=>`<div class="row" style="margin-top:18px"><h3>${t}</h3><button class="link" style="--c:#ffd60a" data-a="${a}" data-x="">${l}</button></div>`;
+const gRow=(k,e)=>`<button class="li" data-a="${k}" data-x="${e.id}"><span class="g">${esc(e.n)}<small class="num">${e.src?'aus Business, letzte 30 Tage':eur(e.amt)+' pro '+(PER[e.per]||PER.m)[0]}</small></span><b class="num">${eur(perYear(e)/12)}<small class="dim"> / Monat</small></b></button>`;
+function geldSec(){const g=G(),t=total(),n=netto(),kd=kursDay(),st=Math.max(0,...g.pos.map(p=>p.t||0)),live=g.pos.filter(p=>p.sym);
+return sec('geld','Vermögen und Verdienst',gRings(),`<p class="big num" style="color:#ffd60a">${eur(t)}</p><p class="dim">${live.length?st?`Kurse heute ${kd>0?'+':''}${eur(kd)}. Stand ${fd(key(new Date(st)))}, ${pad(new Date(st).getHours())}:${pad(new Date(st).getMinutes())} Uhr`:'Kurse noch nicht geladen':'Dein Vermögen'}</p>
+${gHead('Anlagen','gPosAdd','Hinzufügen')}${g.pos.length?ringSet(g.pos.slice().sort((a,b)=>wert(b)-wert(a)).map((p,i)=>({n:p.n,p:t?wert(p)/t:0,c:GCOL[i%GCOL.length],v:eur(wert(p))+(p.chg!=null?', '+ptx({p:p.chg,v:1}):''),a:'gPos',x:p.id}))):'<p class="dim">Füg zum Beispiel Bitcoin, einen ETF oder dein Konto hinzu.</p>'}
+${live.length?`<div class="chips" style="margin-top:12px">${btn('Kurse aktualisieren','gLoad')}</div>`:''}
+<h3 style="margin-top:22px">Heute schon verdient</h3><p class="big num" id="gTick" style="color:${n.y<0?'#ff8078':'#30d158'}">${tickTx()}</p><p class="dim" style="margin-bottom:12px">seit Mitternacht, läuft live mit</p><div id="gTime">${minis(timeRings())}</div>
+<div class="chips" style="margin-top:14px">${btn('Mit Kursgewinn','gKurs','1',g.kurs?'on':'')}${btn('Nur Einnahmen und Ausgaben','gKurs','',g.kurs?'':'on')}</div>
+<p class="dim num" style="margin-top:10px">Pro Jahr: ${eur(n.e)} Einnahmen − ${eur(n.a)} Ausgaben${g.kurs?` ${n.k<0?'−':'+'} ${eur(Math.abs(n.k))} Kursgewinn`:''} = ${eur(n.y)}.${g.kurs?' Kursgewinn heißt: so viel haben deine heutigen Anlagen in den letzten 12 Monaten gewonnen oder verloren. Das kann nächstes Jahr ganz anders sein.':''}</p>
+${gHead('Einnahmen','gEin','Hinzufügen')}${g.ein.map(e=>gRow('gEin',e)).join('')||'<p class="dim">Gehalt, Miete, Musik, was bei dir reinkommt.</p>'}
+${gHead('Ausgaben','gAus','Hinzufügen')}${g.aus.map(e=>gRow('gAus',e)).join('')||'<p class="dim">Wohnung, Essen, Abos. Ohne Ausgaben zählt alles als verdient.</p>'}
+${gHead('Ziel','gGoal',g.goal?'Ändern':'Festlegen')}<p class="dim">${g.goal?`${eur(t)} von ${eur(g.goal)}, das sind ${nf(t/g.goal*100)} %.`:'Mit einem Ziel füllt sich der Vermögens-Kreis.'}</p>
+<p class="dim" style="margin-top:14px">Kurse: Yahoo Finance, oft einige Minuten verzögert. Beträge bleiben auf deinem Handy.</p>`,{none:'Tipp hier und trag deine Anlagen und Einnahmen ein.'})}
+const tickTx=()=>{const v=netto().y/YEAR*sinceDay(),a=Math.abs(v);return sgn(v)+a.toLocaleString('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4})+' €'};
+
+/* Kurse laden */
+const YH='https://query1.finance.yahoo.com/';
+const chartOf=async s=>{const r=(await N.json(YH+'v8/finance/chart/'+encodeURIComponent(s)+'?range=1y&interval=1wk'))?.chart?.result?.[0],m=r?.meta;if(!(m?.regularMarketPrice>0))throw Error('kein Kurs');const c=r.indicators?.quote?.[0]?.close||[],i=c.findIndex(x=>x>0),t0=r.timestamp?.[i];return{px:m.regularMarketPrice,chg:isFinite(m.regularMarketChangePercent)?m.regularMarketChangePercent:null,old:t0&&Date.now()/1000-t0>340*86400?c[i]:0,cur:m.currency||'EUR',n:m.longName||m.shortName||s}};
+async function kursOf(s,fx={}){const c=await chartOf(s);let cur=c.cur,f=1,fo=1;if(['GBp','GBX','ZAc','ILA'].includes(cur)){f=fo=.01;cur={GBp:'GBP',GBX:'GBP',ZAc:'ZAR',ILA:'ILS'}[cur]}if(cur!=='EUR'){const x=await(fx[cur]||(fx[cur]=chartOf(cur+'EUR=X')));f*=x.px;fo*=x.old||x.px}return{px:c.px*f,old:c.old*fo,chg:c.chg,t:Date.now(),n:c.n}}
+let gBusy=false,gLast=0;
+async function kurse(force){const ps=G().pos.filter(p=>p.sym);if(!ps.length||gBusy||!force&&Date.now()-gLast<300000)return;gBusy=true;gLast=Date.now();const fx={},rs=await Promise.allSettled(ps.map(p=>kursOf(p.sym,fx)));gBusy=false;let bad=0;rs.forEach((r,i)=>{if(r.status==='fulfilled'){const{px,old,chg,t}=r.value;Object.assign(ps[i],{px,old,chg,t})}else bad++});
+if(bad<ps.length){saveC();snap();if(!$('#sheet').open)render()}if(force)toast(bad?bad===ps.length?'Kurse gerade nicht erreichbar. Ich zeige die letzten.':bad+' Kurse konnten nicht geladen werden.':'Kurse sind aktuell')}
+setInterval(()=>{if(document.hidden||tab!=='home'||!hasG())return;const e=$('#gTick');if(e)e.textContent=tickTx()},100);
+setInterval(()=>{if(document.hidden||tab!=='home'||!hasG())return;const a=$('#gTime'),b=document.querySelector('.fm[data-x=geld]');if(a)a.innerHTML=minis(timeRings());else if(b)b.innerHTML=minis(gRings())},1000);
+setInterval(()=>{if(!document.hidden)kurse()},60000);
+
+/* Eingaben */
+let gFound=[];
+const gEntry=k=>x=>{const L=G()[k],e=L.find(i=>i.id===x),ein=k==='ein',fs=C.cats.flatMap(c=>c.f.filter(f=>f.u==='€').map(f=>[f.id,c.n+': '+f.n]));
+sheet(()=>`<h1>${e?esc(e.n):ein?'Neue Einnahme':'Neue Ausgabe'}</h1>${fld('gn','Name',e?.n,'text',ein?'z. B. Gehalt':'z. B. Wohnung')}${fld('ga',ein?'Betrag in Euro, am besten netto':'Betrag in Euro',e?.amt?dec(e.amt):'')}<label>Wie oft<select id="gp">${Object.entries(PER).map(([i,p])=>`<option value="${i}" ${(e?.per||'m')===i?'selected':''}>Pro ${p[0]}</option>`).join('')}</select></label>${fs.length?`<label>Betrag kommt aus<select id="gs"><option value="">dem Betrag oben</option>${fs.map(f=>`<option value="${esc(f[0])}" ${e?.src===f[0]?'selected':''}>${esc(f[1])} (letzte 30 Tage)</option>`).join('')}</select></label>`:''}<button class="btn" data-a="gSave">Speichern</button>${e?'<button class="btn r" data-a="gDel">Löschen</button>':''}`,'#ffd60a');
+A.gSave=()=>{const src=V('gs'),o={n:V('gn').trim()||(src?fs.find(f=>f[0]===src)[1]:''),amt:num(V('ga')),per:V('gp'),src};if(!o.n||!o.amt&&!src)return toast('Name und Betrag fehlen noch.');if(e)Object.assign(e,o);else L.push({id:uid(),t:Date.now(),...o});saveC();close()};
+A.gDel=()=>{G()[k]=L.filter(i=>i!==e);saveC();close()}};
+let gPx=0;
+function posSheet(p,isNew){const hand=!p.sym;gPx=p.px||0;sheet(()=>`<h1>${esc(p.n||'Eigener Wert')}</h1>${hand?fld('pn','Name',p.n,'text','z. B. Konto, Auto, Gold')+fld('pv','Wert in Euro',p.px?dec(p.px):''):`<p class="dim">${esc(p.sym)}${p.px?', aktuell '+eur(p.px)+' pro Stück':''}</p>${fld('pq','Wie viel hast du davon? (Stück)',qTx(p.q),'decimal','0,015')}<p class="dim num" id="pw" style="margin-top:8px">${p.q?'Wert: '+eur(wert(p)):''}</p>`}${fld('pb','Dafür bezahlt in Euro, wenn du willst',p.buy?dec(p.buy):'')}
+${p.buy&&p.px&&!isNew?`<p style="margin-top:10px"><b class="num" style="color:${wert(p)<p.buy?'#ff8078':'#30d158'}">${wert(p)>p.buy?'+':''}${eur(wert(p)-p.buy)}</b> <span class="dim num">${ptx({p:pct(wert(p),p.buy),v:1})} seit dem Kauf</span></p>`:''}<button class="btn" data-a="posSave">Speichern</button>${isNew?'':'<button class="btn r" data-a="posDel">Löschen</button>'}`,'#ffd60a');
+A.posSave=()=>{const o={buy:num(V('pb'))};if(hand){o.n=V('pn').trim();o.px=num(V('pv'));o.q=1;o.t=Date.now();if(!o.n||!o.px)return toast('Name und Wert fehlen noch.')}else{o.q=qty(V('pq'));if(!o.q)return toast('Trag ein, wie viel du davon hast.')}Object.assign(p,o);if(isNew){const d=p.sym&&G().pos.find(i=>i.sym===p.sym);if(d){d.q+=p.q;d.buy=(d.buy||0)+p.buy;toast('Zu '+d.n+' dazugerechnet')}else G().pos.push({id:uid(),...p})}saveC();snap();close()};
+A.posDel=()=>{G().pos=G().pos.filter(i=>i!==p);saveC();snap();close()}}
+const gPick=async(sym,n)=>{toast('Kurs wird geladen …');try{const k=await kursOf(sym);$('#toast').classList.remove('on');posSheet({sym,n:n||k.n,q:0,buy:0,px:k.px,old:k.old,chg:k.chg,t:k.t},true)}catch(e){toast(N.on?'Dafür gibt es gerade keinen Kurs.':'Kurse gibt es nur in der installierten App.')}};
+const GA={gLoad:()=>kurse(true),gKurs:x=>{G().kurs=!!x;saveC()},gEin:gEntry('ein'),gAus:gEntry('aus'),gPos:x=>{const p=G().pos.find(i=>i.id===x);if(p)posSheet(p)},
+gPosAdd:()=>{gFound=[];sheet(()=>`<h1>Anlage hinzufügen</h1><div class="chips">${btn('Bitcoin','gQuick','BTC-EUR|Bitcoin')}${btn('Ethereum','gQuick','ETH-EUR|Ethereum')}${btn('Konto oder anderer Wert','gHand')}</div>${fld('gq','ETF, Aktie oder Coin','','text','Name, Kürzel oder ISIN')}<button class="btn" data-a="gFind">Suchen</button><div id="gr" style="margin-top:12px"></div>`,'#ffd60a')},
+gQuick:x=>{const[s,n]=x.split('|');return gPick(s,n)},gHand:()=>posSheet({sym:'',n:'',q:1,px:0,buy:0},true),gRes:x=>gPick(gFound[+x].symbol,gFound[+x].longname||gFound[+x].shortname),
+gFind:async()=>{const q=V('gq').trim();if(q.length<2)return toast('Gib einen Namen oder eine ISIN ein.');toast('Suche läuft …');try{const r=await N.json(YH+'v1/finance/search?quotesCount=12&newsCount=0&q='+encodeURIComponent(q)),T={ETF:'ETF',EQUITY:'Aktie',CRYPTOCURRENCY:'Coin',MUTUALFUND:'Fonds'};gFound=(r.quotes||[]).filter(x=>T[x.quoteType]&&x.symbol).sort((a,b)=>/\.(DE|F|SG|MU|DU)$/.test(b.symbol)-/\.(DE|F|SG|MU|DU)$/.test(a.symbol));$('#toast').classList.remove('on');if($('#gr'))$('#gr').innerHTML=gFound.map((x,i)=>`<button class="li" data-a="gRes" data-x="${i}"><span class="g">${esc(x.longname||x.shortname||x.symbol)}<small>${T[x.quoteType]}, ${esc(x.symbol)}, ${esc(x.exchDisp||'')}</small></span>${ic('plus')}</button>`).join('')||'<p class="dim">Nichts gefunden. Versuch es mit der ISIN.</p>'}catch(e){toast(N.on?'Suche gerade nicht erreichbar. Versuch es gleich nochmal.':'Die Suche geht nur in der installierten App.')}},
+gGoal:()=>{sheet(()=>`<h1>Vermögensziel</h1>${fld('gg','Ziel in Euro',G().goal?dec(G().goal):'','decimal','100.000')}<button class="btn" data-a="goalSave">Speichern</button>`,'#ffd60a');A.goalSave=()=>{G().goal=num(V('gg'));saveC();close()}}};
+const GKEEP=['gPosAdd','gQuick','gHand','gRes','gFind','gGoal','gEin','gAus','gPos','gLoad'];

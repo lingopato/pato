@@ -17,6 +17,9 @@ Nur bei neuen Capacitor-Plugins, neuen Android-Berechtigungen, Icon oder App-Nam
 - Branch `produkte`: Supermarkt-Produkte mit Barcode (Open Food Facts, ODbL). Der Workflow „Produkt-Datenbank erneuern“ baut ihn monatlich mit `tools/produkte.py`. Quellenhinweis in den Einstellungen nicht entfernen.
 - Scanner prüfen: `gh workflow run scanner.yml` (Kamera und eingetippter Barcode auf einem Android-Emulator).
 
+## Vermögen
+- `www/geld.js`: Anlagen, Einnahmen, Ausgaben, Live-Zähler. Kurse kommen von Yahoo Finance (inoffizielle Schnittstelle, kein Schlüssel). Nur das Kürzel geht hinaus, nie Mengen oder Beträge. Im Browser blockt CORS die Kurse, echter Abruf nur auf Android (`scanner.yml`, Lauf „geld“).
+
 ## Regeln
 - Daten liegen in localStorage (`pato:cfg`, `pato:d:JJJJ-MM-TT`), Fotos im App-Ordner. Schlüssel, Feldnamen und IDs nie umbenennen, ohne alte Daten zu übernehmen.
 - Benachrichtigungen immer mit `isExactNotification:false` planen, sonst öffnet Android jedes Mal die Seite „Wecker und Erinnerungen“.
