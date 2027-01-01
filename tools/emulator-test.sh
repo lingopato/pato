@@ -21,6 +21,6 @@ tap 'CheckBox.*Wasser|Wasser.*CheckBox|android.widget.(CheckBox|Switch|ToggleBut
 adb shell dumpsys alarm | grep -cE "(RTC|ELAPSED).*$P|tag=.*$P" | sed 's/^/Alarme: /'; adb shell dumpsys alarm | grep -i "$P" | head -5; ui > shots/erinnerung.xml
 adb shell input keyevent BACK; sleep 2; tap '(text|content-desc)="Essen'
 for i in 1 2 3; do adb shell input swipe 500 1800 500 500 300; sleep 1; done; adb exec-out screencap -p > shots/6-essen.png
-tap 'Foto aufnehmen'; sleep 6; adb exec-out screencap -p > shots/7-kamera.png; ui > shots/kamera.xml
+tap 'Foto aufnehmen' || { tap 'rperfoto des Tages'; tap 'Foto aufnehmen'; }; sleep 6; adb exec-out screencap -p > shots/7-kamera.png; ui > shots/kamera.xml
 tap 'NEXT|resource-id="[^"]*confirm' ; tap 'resource-id="[^"]*shutter_button' || adb shell input keyevent CAMERA; sleep 5; tap 'resource-id="[^"]*done_button'; sleep 6; adb exec-out screencap -p > shots/8-foto.png
 adb logcat -d > shots/log2.txt; ! grep "FATAL EXCEPTION" shots/log2.txt
