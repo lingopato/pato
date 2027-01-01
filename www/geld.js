@@ -29,9 +29,9 @@ const netto=()=>{const au=autoE(),e=sum(G().ein,perYear)+sum(au.filter(x=>x.k===
 const sinceDay=()=>{const d=new Date();return(d-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/1000};
 const snap=()=>{const t=Math.round(total()*100)/100;if(t&&day(today()).geld!==t)edit(today(),d=>{d.geld=t})};
 const hasG=()=>G().pos.length||G().ein.length||G().aus.length||autoE().length;
-// Kreise füllen sich mit der laufenden Minute, Stunde, dem Tag und dem Jahr
-function timeRings(){const n=netto().y,s=sinceDay(),d=new Date(),y0=new Date(d.getFullYear(),0,1),c=n<0?'#ff453a':null,r=(l,p,v,f)=>({n:l,p,c:c||f,t:eurS(v)});
-return[r('pro Sekunde',1,n/YEAR,'#64d2ff'),r('pro Minute',s%60/60,n/YEAR*60,'#1eeaef'),r('pro Stunde',s%3600/3600,n/365/24,'#30d158'),r('pro Tag',1,n/365,'#a8f000'),r('pro Monat',(d.getDate()-1+s/86400)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),n/12,'#ffd60a'),r('pro Jahr',(d-y0)/(new Date(d.getFullYear()+1,0,1)-y0),n,'#ff9f0a')]}
+// Kreise füllen sich mit der laufenden Minute, Stunde, dem Monat, dem Quartal und dem Jahr
+function timeRings(){const n=netto().y,s=sinceDay(),d=new Date(),y0=new Date(d.getFullYear(),0,1),qm=Math.floor(d.getMonth()/3)*3,q0=new Date(d.getFullYear(),qm,1),q1=new Date(d.getFullYear(),qm+3,1),c=n<0?'#ff453a':null,r=(l,p,v,f)=>({n:l,p,c:c||f,t:eurS(v)});
+return[r('pro Sekunde',1,n/YEAR,'#64d2ff'),r('pro Minute',s%60/60,n/YEAR*60,'#1eeaef'),r('pro Stunde',s%3600/3600,n/365/24,'#30d158'),r('pro Tag',1,n/365,'#a8f000'),r('pro Monat',(d.getDate()-1+s/86400)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),n/12,'#ffd60a'),r('pro Quartal',(d-q0)/(q1-q0),n/4,'#ff6fae'),r('pro Jahr',(d-y0)/(new Date(d.getFullYear()+1,0,1)-y0),n,'#ff9f0a')]}
 function gRings(){if(!hasG())return[];const t=total(),k=last24().k,g=G().goal,o=[];if(G().pos.length){o.push({n:g?'Vermögen, Ziel '+eurS(g):'Vermögen',p:g?t/g:1,c:'#ffd60a',t:eurS(t)});if(k!=null&&G().pos.some(p=>p.sym))o.push({n:'Kurse 24 Std.',p:1,c:k<0?'#ff453a':'#30d158',t:(k>0?'+':'')+eurS(k)})}
 return G().ein.length||G().aus.length||autoE().length||G().kurs&&kursYear()?[...o,...timeRings()]:o}
 const gHead=(t,a,l)=>`<div class="row" style="margin-top:18px"><h3>${t}</h3><button class="link" style="--c:#ffd60a" data-a="${a}" data-x="">${l}</button></div>`;
