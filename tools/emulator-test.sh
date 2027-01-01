@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installiert die APK, startet PATO, lädt das Update und hält alles in Bildern fest.
-mkdir -p shots; P=app.pato.tracker
+source tools/emulator-ui.sh
 adb install PATO.apk || exit 1
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity; sleep 20; adb exec-out screencap -p > shots/1-start.png
@@ -13,8 +13,6 @@ adb shell pidof $P || { echo "PATO läuft nicht"; exit 1; }
 ! grep -E "FATAL EXCEPTION" shots/log.txt
 
 # Bedienung: Erinnerung einschalten und Foto aufnehmen
-ui(){ for n in 1 2 3 4; do adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; X=$(adb exec-out cat /sdcard/u.xml 2>/dev/null); [[ "$X" == *"<node"* ]] && { echo "$X"; return; }; sleep 2; done; }
-tap(){ B=$(ui | tr '>' '\n' | grep -E "$1" | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | tr '\n' ' '); N="$1"; set -- $B; [ -z "$4" ] && { echo "nicht gefunden: $N"; return 1; }; echo "tippe $N"; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; }
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell pm grant $P android.permission.CAMERA
 ui > shots/start.xml; for n in 1 2 3; do grep -q "berspringen" shots/start.xml && break; sleep 3; ui > shots/start.xml; done; grep -q "berspringen" shots/start.xml || { echo "Oberfläche nicht sichtbar"; exit 1; }
 tap 'berspringen'
