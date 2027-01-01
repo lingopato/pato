@@ -14,6 +14,8 @@ Nur bei neuen Capacitor-Plugins, neuen Android-Berechtigungen, Icon oder App-Nam
 
 ## Regeln
 - Daten liegen in localStorage (`pato:cfg`, `pato:d:JJJJ-MM-TT`), Fotos im App-Ordner. Schlüssel, Feldnamen und IDs nie umbenennen, ohne alte Daten zu übernehmen.
+- Benachrichtigungen immer mit `isExactNotification:false` planen, sonst öffnet Android jedes Mal die Seite „Wecker und Erinnerungen“.
+- GitHub liefert `manifest.json` bis zu 5 Minuten aus dem Zwischenspeicher, ein Update ist also nicht sofort auf dem Handy.
 - Jeder Eintrag bekommt einen Zeitstempel `t`.
 - Das Repo ist öffentlich: keine persönlichen Daten, Schlüssel oder Passwörter hinein.
 - `.signing/` nie löschen oder committen. Ohne diesen Schlüssel lässt sich die installierte App nicht mehr durch eine neue APK ersetzen.
