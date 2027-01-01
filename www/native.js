@@ -47,14 +47,18 @@ async healthOk(){if(!isApp)return false;try{if(!(await X.Health.isAvailable()).a
 async steps(){if(!isApp||!C.healthOn||!C.ch.some(c=>c.id==='steps'))return;try{for(let i=0;i<3;i++){const k=shift(today(),-i),a=dt(k),b=dt(k);a.setHours(0,0,0,0);b.setDate(b.getDate()+1);b.setHours(0,0,0,0);const r=await X.Health.queryAggregated({dataType:'steps',startDate:a.toISOString(),endDate:new Date(Math.min(+b,Date.now())).toISOString(),bucket:'day',aggregation:'sum'}),n=Math.round((r.samples||[]).reduce((s,x)=>s+(+x.value||0),0)),was=day(k).ch.steps||0;
   if(n>was)edit(k,d=>{d.ch.steps=n;const l=d.log.find(x=>x.auto);if(l){l.v+=n-was;l.t=Date.now()}else d.log.push({t:Date.now(),k:'ch',id:'steps',v:n-was,n:'Schritte (automatisch)',auto:1})})}if(!$('#sheet').open&&!document.activeElement?.matches('input'))render()}catch(e){}},
 // Updates: neue Oberfläche laden, prüfen (SHA-256) und aktivieren. Startet sie nicht sauber, geht die App von selbst zurück.
-async check(manual){if(!isApp){N.status='Updates gibt es nur in der installierten App.';return}if(ready)return N.offer();if(busy||(!manual&&Date.now()-lastCheck<15*60000))return;busy=true;lastCheck=Date.now();
+async check(manual){if(!isApp){N.status='Updates gibt es nur in der installierten App.';return}if(busy||(!manual&&Date.now()-lastCheck<60000))return;busy=true;lastCheck=Date.now();
   try{const m=await getJson(FEED+'manifest.json?t='+Date.now());
     if(!/^\d+\.\d+\.\d+$/.test(m.version)||!/^[0-9a-f]{64}$/.test(m.checksum)||!/^[\w.-]+\.zip$/.test(m.file))throw Error('manifest');
-    if(!newer(m.version,window.PATO_VERSION)){N.status='PATO ist aktuell.';if(manual)toast(N.status)}
+    if(ready&&!newer(m.version,ready.v)){if(manual)N.offer()}
+    else if(!newer(m.version,window.PATO_VERSION)){N.status='PATO ist aktuell.';if(manual)toast(N.status)}
     else if(m.nativeApi>NATIVE_LEVEL){N.status='Für Version '+m.version+' brauchst du einmal eine neue APK.';if(manual)toast(N.status)}
-    else{N.status='Version '+m.version+' wird geladen …';const b=await X.CapacitorUpdater.download({url:FEED+m.file,version:m.version,checksum:m.checksum});await X.CapacitorUpdater.next({id:b.id});ready={id:b.id,v:m.version,notes:String(m.notes||'').slice(0,90)};N.status='Version '+m.version+' ist bereit.';N.offer()}
+    else{N.status='Version '+m.version+' wird geladen …';const b=await X.CapacitorUpdater.download({url:FEED+m.file,version:m.version,checksum:m.checksum});await X.CapacitorUpdater.next({id:b.id});ready={id:b.id,v:m.version,notes:String(m.notes||'').slice(0,90)};N.status='Version '+m.version+' ist bereit.';N.offer();if(!$('#sheet').open&&!typing())render()}
   }catch(e){N.status='Update-Suche hat nicht geklappt. Bist du online?';if(manual)toast(N.status)}finally{busy=false}},
-offer(){toast('Update bereit'+(ready.notes?': '+ready.notes:''),'Jetzt laden',()=>quiet(X.CapacitorUpdater.set({id:ready.id})),12000)},
+offer(){toast('Update bereit'+(ready.notes?': '+ready.notes:''),'Jetzt laden',()=>N.apply(),12000)},
+apply(){if(ready)quiet(X.CapacitorUpdater.set({id:ready.id}))},
+// Bleibt oben auf jeder Seite stehen, bis das Update geladen ist
+banner:()=>ready?`<button class="btn" style="--c:#30d158;margin:0 0 14px" data-a="updNow">Update ${esc(ready.v)} jetzt laden</button>`:'',
 async share(name,text){if(isApp){const r=await X.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await X.Share.share({title:name,files:[r.uri]});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click()},
 resume(){if(isApp){N.steps();N.check();N.remind()}},
 async start(){if(!isApp)return;

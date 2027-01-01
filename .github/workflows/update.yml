@@ -22,5 +22,7 @@ jobs:
           V="$V" NOTES="$(git log -1 --pretty=%s)" node -e '
             const fs=require("fs"),f="pato-"+process.env.V+".zip",api=+fs.readFileSync("www/native.js","utf8").match(/NATIVE_API=(\d+)/)[1];
             fs.writeFileSync("out/manifest.json",JSON.stringify({version:process.env.V,file:f,checksum:require("crypto").createHash("sha256").update(fs.readFileSync("out/"+f)).digest("hex"),nativeApi:api,notes:process.env.NOTES}))'
+          # Die letzten Pakete bleiben liegen: GitHub liefert das alte Manifest noch bis zu 5 Minuten aus
+          if git fetch -q --depth=1 origin updates; then for f in $(git ls-tree --name-only FETCH_HEAD | grep -E '^pato-[0-9.]+\.zip$' | sort -V | tail -4); do [ -e "out/$f" ] || git show "FETCH_HEAD:$f" > "out/$f"; done; fi
           cd out && git init -q -b updates && git add . && git -c user.name=pato-bot -c user.email=pato-bot@users.noreply.github.com commit -qm "$V"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" updates
